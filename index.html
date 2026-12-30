@@ -160,11 +160,22 @@
 
         /* Altura adaptável para evitar quebra de páginas */
         .orcamento-pdf .area-equipamentos {
-            height: 220px; 
+            height: 24px;
         }
 
         .orcamento-pdf .area-observacoes {
-            height: 80px;
+            min-height: 140px;
+        }
+
+        .orcamento-pdf .area-condicoes {
+            min-height: 110px;
+        }
+
+        .orcamento-pdf #pdf-outros-desc,
+        .orcamento-pdf #pdf-condicoes-pag {
+            padding: 12px 14px !important;
+            line-height: 1.55 !important;
+            vertical-align: top;
         }
 
         .orcamento-pdf .valor-header {
@@ -1788,7 +1799,7 @@
                     <tr style="background:#0f172a; font-weight:700;">
                         <th style="width: 12%; text-align:center; color:#fbbf24; border-color:#0f172a; font-size:10.5px; letter-spacing:0.4px;">QTD</th>
                         <th style="color:#fbbf24; border-color:#0f172a; font-size:10.5px; letter-spacing:0.4px;">DESCRIÇÃO</th>
-                        <th style="width: 20%; text-align:right; color:#fbbf24; border-color:#0f172a; font-size:10.5px; letter-spacing:0.4px;">VALOR</th>
+                        <th id="pdf-col-valor" style="width: 20%; text-align:right; color:#fbbf24; border-color:#0f172a; font-size:10.5px; letter-spacing:0.4px;">VALOR</th>
                     </tr>
 
                     <!-- Elemento contêiner onde injetamos as linhas de equipamento -->
@@ -1878,7 +1889,7 @@
                             -
                         </td>
                     </tr>
-                    <tr>
+                    <tr class="area-condicoes">
                         <td class="subtitulo">
                             CONDIÇÕES DE PAGAMENTO
                         </td>

@@ -110,6 +110,7 @@ export async function exportToDOCX(id) {
     // Linhas da tabela de equipamentos
     // O preço só é impresso quando "mostrarPreco" estiver marcado, mas sempre
     // entra na soma do total de equipamentos (valor_equipamentos).
+    const algumPrecoVisivel = eqList.some(eq => eq.mostrarPreco !== false && eq.preco);
     const linhasEquipamentos = eqList.map((eq) => {
         const produtoCatalogo = state.localCatalog.find(p => p.descricao && p.descricao.toLowerCase() === (eq.desc || '').toLowerCase());
         const marca = produtoCatalogo?.marca?.trim();
@@ -125,13 +126,13 @@ export async function exportToDOCX(id) {
                     children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: String(eq.qtd), bold: true })] })]
                 }),
                 new TableCell({
-                    width: { size: 68, type: WidthType.PERCENTAGE },
+                    width: { size: algumPrecoVisivel ? 68 : 88, type: WidthType.PERCENTAGE },
                     children: [new Paragraph({ children: [new TextRun({ text: descComMarca, bold: true })] })]
                 }),
-                new TableCell({
+                ...(algumPrecoVisivel ? [new TableCell({
                     width: { size: 20, type: WidthType.PERCENTAGE },
                     children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun({ text: valorTexto, bold: true })] })]
-                })
+                })] : [])
             ]
         });
     });
@@ -140,8 +141,8 @@ export async function exportToDOCX(id) {
         linhasEquipamentos.push(new TableRow({
             children: [
                 new TableCell({ width: { size: 12, type: WidthType.PERCENTAGE }, children: [new Paragraph('-')] }),
-                new TableCell({ width: { size: 68, type: WidthType.PERCENTAGE }, children: [new Paragraph('SEM EQUIPAMENTOS CADASTRADOS')] }),
-                new TableCell({ width: { size: 20, type: WidthType.PERCENTAGE }, children: [new Paragraph('')] })
+                new TableCell({ width: { size: algumPrecoVisivel ? 68 : 88, type: WidthType.PERCENTAGE }, children: [new Paragraph('SEM EQUIPAMENTOS CADASTRADOS')] }),
+                ...(algumPrecoVisivel ? [new TableCell({ width: { size: 20, type: WidthType.PERCENTAGE }, children: [new Paragraph('')] })] : [])
             ]
         }));
     }
@@ -158,15 +159,15 @@ export async function exportToDOCX(id) {
                         children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'QTD', bold: true, color: 'FBBF24' })] })]
                     }),
                     new TableCell({
-                        width: { size: 68, type: WidthType.PERCENTAGE },
+                        width: { size: algumPrecoVisivel ? 68 : 88, type: WidthType.PERCENTAGE },
                         shading: { type: ShadingType.CLEAR, fill: "0F172A" },
                         children: [new Paragraph({ children: [new TextRun({ text: 'EQUIPAMENTO(S)', bold: true, color: 'FBBF24' })] })]
                     }),
-                    new TableCell({
+                    ...(algumPrecoVisivel ? [new TableCell({
                         width: { size: 20, type: WidthType.PERCENTAGE },
                         shading: { type: ShadingType.CLEAR, fill: "0F172A" },
                         children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun({ text: 'VALOR', bold: true, color: 'FBBF24' })] })]
-                    })
+                    })] : [])
                 ]
             }),
             ...linhasEquipamentos

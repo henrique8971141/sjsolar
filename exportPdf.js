@@ -81,6 +81,12 @@ export async function exportToPDF(id) {
 
     const eqList = o.equipamentos_json || [];
 
+    // Se nenhum preço estiver visível, a coluna VALOR some inteira:
+    // nada de coluna vazia quebrando a folha (print do Henrique, 30/12).
+    const algumPrecoVisivel = eqList.some(eq => eq.mostrarPreco !== false && eq.preco);
+    const colValor = document.getElementById('pdf-col-valor');
+    if (colValor) colValor.style.display = algumPrecoVisivel ? '' : 'none';
+
     eqList.forEach((eq) => {
         const tr = document.createElement('tr');
         const produtoCatalogo = state.localCatalog.find(p => p.descricao && p.descricao.toLowerCase() === (eq.desc || '').toLowerCase());
@@ -95,7 +101,7 @@ export async function exportToPDF(id) {
         tr.innerHTML = `
             <td class="centralizado" style="font-weight:bold;">${eq.qtd}</td>
             <td style="font-weight:bold;">${descComMarca}</td>
-            <td style="font-weight:bold; text-align:right;">${valorTexto}</td>
+            ${algumPrecoVisivel ? `<td style="font-weight:bold; text-align:right;">${valorTexto}</td>` : ''}
         `;
         tbody.appendChild(tr);
     });
@@ -103,7 +109,7 @@ export async function exportToPDF(id) {
     // Altura do spacer baseia-se na quantidade de registros para manter as páginas do PDF constantes
     const spacerRow = document.querySelector('.orcamento-pdf .area-equipamentos');
     if (spacerRow) {
-        const computedHeight = Math.max(50, 240 - (eqList.length * 28));
+        const computedHeight = Math.max(0, 84 - (eqList.length * 28));
         spacerRow.style.height = `${computedHeight}px`;
     }
 
