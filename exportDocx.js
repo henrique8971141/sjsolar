@@ -207,8 +207,25 @@ export async function exportToDOCX(id) {
                 }),
                 new Paragraph({
                     alignment: AlignmentType.CENTER,
+                    children: [new TextRun({ text: 'SJ SOLAR LTDA · CNPJ 17.490.106/0001-13', bold: true, size: 20 })]
+                }),
+                new Paragraph({
+                    alignment: AlignmentType.CENTER,
+                    children: [new TextRun({ text: 'Rua Deusdete da Paz Oliveira, 67, Santo Antônio, São Romão (MG) · CEP 39290-000', size: 18 })]
+                }),
+                new Paragraph({
+                    alignment: AlignmentType.CENTER,
+                    children: [new TextRun({ text: 'Rua República do Peru, 13A, Maria Virgínia, Belo Horizonte (MG) · CEP 31150-570', size: 18 })]
+                }),
+                new Paragraph({
+                    alignment: AlignmentType.CENTER,
                     spacing: { after: 300 },
-                    children: [new TextRun({ text: `Proposta Comercial Nº ${o.numero_orcamento || '-'}`, bold: true, size: 26 })]
+                    children: [new TextRun({ text: 'Contato: (31) 99302-7837 ou (38) 99820-1863 · sjsolar@hotmail.com', size: 18 })]
+                }),
+                new Paragraph({
+                    alignment: AlignmentType.CENTER,
+                    spacing: { after: 300 },
+                    children: [new TextRun({ text: `Orçamento Nº ${o.numero_orcamento || '-'}`, bold: true, size: 26 })]
                 }),
 
                 new Paragraph({ spacing: { after: 100 }, children: [new TextRun({ text: 'DADOS DO CLIENTE', bold: true, size: 22 })] }),
@@ -249,7 +266,12 @@ export async function exportToDOCX(id) {
                 new Paragraph({
                     spacing: { before: 150 },
                     children: [new TextRun({ text: `VALOR TOTAL: ${total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`, bold: true, size: 26 })]
-                })
+                }),
+
+                new Paragraph({ spacing: { before: 400, after: 100 }, children: [new TextRun({ text: 'ACEITE', bold: true, size: 22 })] }),
+                new Paragraph({ children: [new TextRun({ text: 'Ao assinar, o cliente aprova este orçamento nas condições acima, dentro do prazo de validade. A execução e os prazos serão formalizados em contrato.' })] }),
+                new Paragraph({ spacing: { before: 600 }, children: [new TextRun({ text: '________________________________________        ________________________________________' })] }),
+                new Paragraph({ children: [new TextRun({ text: 'Cliente (nome / CPF ou CNPJ / data)                    SJ SOLAR LTDA · CNPJ 17.490.106/0001-13 (responsável / data)', size: 18 })] })
             ]
         }]
     });
