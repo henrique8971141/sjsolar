@@ -35,6 +35,7 @@ import { setFiltroOrcamento, renderOrcamentos } from './orcamentos-list.js';
 // ---- clientes.js ----
 import {
     cancelEditCliente,
+    abrirFormCliente,
     saveQuickCliente,
     editCliente,
     deleteCliente,
@@ -200,6 +201,7 @@ window.renderOrcamentos = renderOrcamentos;
 
 // clientes.js
 window.cancelEditCliente = cancelEditCliente;
+window.abrirFormCliente = abrirFormCliente;
 window.saveQuickCliente = saveQuickCliente;
 window.editCliente = editCliente;
 window.deleteCliente = deleteCliente;

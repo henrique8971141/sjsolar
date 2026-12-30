@@ -51,10 +51,17 @@ export function renderClientes() {
 
     clientesFiltrados.forEach(c => {
         const card = document.createElement('div');
-        card.className = "bg-white rounded-xl border border-slate-200 shadow-xs p-5 hover:border-amber-400 hover:shadow-md transition-all";
+        card.className = "bg-white rounded-2xl border border-slate-200 shadow-sm p-5 hover:border-amber-400 hover:shadow-md transition-all";
+        const iniciais = String(c.nome || '?').trim().split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase();
         card.innerHTML = `
             <div class="flex items-start justify-between gap-2">
-                <h4 class="font-bold text-slate-900 leading-snug">${c.nome}</h4>
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="sj-avatar">${iniciais}</div>
+                    <div class="min-w-0">
+                        <h4 class="font-bold text-slate-900 leading-snug truncate">${c.nome}</h4>
+                        <p class="text-xs text-slate-400">${c.cidade || ''}${c.cidade && c.estado ? ' · ' : ''}${c.estado || ''}</p>
+                    </div>
+                </div>
                 <div class="shrink-0 flex gap-1">
                     <button onclick="editCliente('${c.id}')" class="p-1.5 text-slate-600 hover:bg-slate-100 rounded transition-colors" title="Editar"><i class="fa-solid fa-pen"></i></button>
                     <button onclick="deleteCliente('${c.id}')" class="p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors" title="Excluir"><i class="fa-solid fa-trash-can"></i></button>
@@ -137,6 +144,15 @@ export function initClientesTabUfSelect() {
     }
 }
 
+export function abrirFormCliente() {
+    const card = document.getElementById('cliente-form-card');
+    if (card) card.classList.remove('hidden');
+    const titulo = document.getElementById('cliente-form-titulo');
+    if (titulo && !state.editingClienteId) titulo.textContent = 'Novo cliente';
+    const nome = document.getElementById('cli-nome');
+    if (nome) nome.focus();
+}
+
 export function editCliente(id) {
     const c = state.localClientes.find(x => String(x.id) === String(id));
     if (!c) return;
@@ -154,9 +170,11 @@ export function editCliente(id) {
     document.getElementById('cli-cidade').value = c.cidade || '';
     document.getElementById('cli-observacoes').value = c.observacoes || '';
 
-    document.getElementById('btn-save-cliente').textContent = 'Salvar Alterações';
-    document.getElementById('btn-cancel-cliente').classList.remove('hidden');
-    document.getElementById('cli-nome').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    document.getElementById('btn-save-cliente').textContent = 'Salvar alterações';
+    const titulo = document.getElementById('cliente-form-titulo');
+    if (titulo) titulo.textContent = 'Editar cliente';
+    abrirFormCliente();
+    document.getElementById('cliente-form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 export function cancelEditCliente() {
@@ -164,8 +182,11 @@ export function cancelEditCliente() {
     ['cli-nome', 'cli-cpf-cnpj', 'cli-telefone', 'cli-email', 'cli-cep', 'cli-endereco',
         'cli-numero', 'cli-complemento', 'cli-bairro', 'cli-estado', 'cli-cidade', 'cli-observacoes'
     ].forEach(id => { document.getElementById(id).value = ''; });
-    document.getElementById('btn-save-cliente').textContent = 'Cadastrar Novo Cliente';
-    document.getElementById('btn-cancel-cliente').classList.add('hidden');
+    document.getElementById('btn-save-cliente').textContent = 'Salvar cliente';
+    const titulo = document.getElementById('cliente-form-titulo');
+    if (titulo) titulo.textContent = 'Novo cliente';
+    const card = document.getElementById('cliente-form-card');
+    if (card) card.classList.add('hidden');
 }
 
 export async function saveQuickCliente() {

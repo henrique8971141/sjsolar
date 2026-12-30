@@ -204,6 +204,43 @@
             border: none;
             border-radius: 0 0 9px 9px;
         }
+
+        /* ============================================================
+           DESIGN SJ SOLAR (2026) — camada visual do sistema.
+           Não altera documentos/modelos (.orcamento-pdf e templates
+           ficam fora daqui de propósito).
+           ============================================================ */
+        body { background: #eef2f7 !important; color: #0f172a; }
+        main { max-width: 1280px; margin: 0 auto; width: 100%; }
+        #app-sidebar { background: linear-gradient(180deg,#0b1220,#111c30) !important; box-shadow: 4px 0 24px rgba(15,23,42,.18); }
+        .sidebar-link { border-radius: 11px !important; padding: 11px 12px !important; transition: all .15s ease; }
+        .sidebar-link:hover { transform: translateX(2px); }
+        .tab-content > div, .tab-content > section { border-radius: 16px; }
+        .tab-content .bg-white { border-color: #dbe3ee !important; box-shadow: 0 4px 18px rgba(15,23,42,.05); }
+        .tab-content input:not([type=checkbox]):not([type=radio]),
+        .tab-content select, .tab-content textarea {
+            border-radius: 11px !important; border-color: #cbd5e1 !important;
+            padding-top: 10px !important; padding-bottom: 10px !important; background: #fff;
+        }
+        .tab-content input:focus, .tab-content select:focus, .tab-content textarea:focus {
+            border-color: #f59e0b !important; box-shadow: 0 0 0 3px rgba(245,158,11,.18); outline: none !important;
+        }
+        .tab-content button { border-radius: 11px !important; transition: all .15s ease; }
+        .tab-content button:hover { filter: brightness(1.05); }
+        .tab-content table thead th { background: #f8fafc; color: #475569; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+        .tab-content table tbody tr:hover { background: #fffbeb; }
+        .sj-label { display: grid; gap: 6px; font-size: 12px; font-weight: 800; color: #475569; }
+        .sj-sec { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #d97706; font-weight: 900; margin: 18px 0 10px; }
+        .sj-sec:first-of-type { margin-top: 4px; }
+        .sj-avatar { width: 44px; height: 44px; border-radius: 50%; background: #fef3c7; color: #92400e;
+                     display: grid; place-items: center; font-weight: 900; shrink: 0; flex: none; }
+        .pstep { padding: .45rem .6rem !important; }
+        .pstep-circle { width: 2.15rem !important; height: 2.15rem !important; }
+        @media (max-width: 768px) {
+            main { padding: 14px !important; }
+            .tab-content button { min-height: 42px; }
+            .tab-content input, .tab-content select, .tab-content textarea { font-size: 16px !important; }
+        }
     </style>
 </head>
 <body class="bg-slate-100 min-h-screen flex">
@@ -344,37 +381,76 @@
 
         <!-- ABA 3: CLIENTES -->
         <section id="clientes-tab" class="tab-content hidden space-y-6">
-            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs space-y-4">
-                <h3 class="font-bold text-slate-700 text-sm uppercase tracking-wider">Gestão de Clientes</h3>
+            <div class="flex items-center justify-between gap-3 flex-wrap">
+                <div>
+                    <h3 class="font-black text-slate-900 text-xl">Clientes</h3>
+                    <p class="text-sm text-slate-500">Busque, cadastre e edite os clientes da SJ Solar.</p>
+                </div>
+                <button type="button" onclick="abrirFormCliente()" class="px-5 py-3 bg-amber-400 text-slate-950 rounded-xl font-black text-sm hover:bg-amber-500 transition-colors">
+                    <i class="fa-solid fa-plus mr-1"></i> Novo cliente
+                </button>
+            </div>
+
+            <div id="cliente-form-card" class="hidden bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <h4 id="cliente-form-titulo" class="font-black text-slate-900 text-lg">Novo cliente</h4>
+                        <p class="text-sm text-slate-500">Só nome, cidade e UF são obrigatórios. O resto pode completar depois.</p>
+                    </div>
+                    <button type="button" onclick="cancelEditCliente()" class="p-2 text-slate-500 hover:bg-slate-100 rounded-lg" title="Fechar"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+
+                <p class="sj-sec">Identificação</p>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <input type="text" id="cli-nome" placeholder="Nome / Razão Social *" class="px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
-                    <input type="text" id="cli-cpf-cnpj" placeholder="CPF / CNPJ" class="px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
-                    <input type="text" id="cli-telefone" placeholder="Telefone / WhatsApp" class="px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
-                    <input type="email" id="cli-email" placeholder="E-mail" class="px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
-                    <input type="text" id="cli-cep" placeholder="CEP" maxlength="9" class="px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
-                    <input type="text" id="cli-endereco" placeholder="Endereço" class="px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
-                    <input type="text" id="cli-numero" placeholder="Número" class="px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
-                    <input type="text" id="cli-complemento" placeholder="Complemento" class="px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
-                    <input type="text" id="cli-bairro" placeholder="Bairro" class="px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
-                    <select id="cli-estado" class="px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
-                        <option value="">UF *</option>
-                    </select>
+                    <label class="sj-label">Nome / Razão Social *
+                        <input type="text" id="cli-nome" placeholder="Ex.: Maria Silva" class="px-3 py-2 rounded-lg border border-slate-200 text-sm"></label>
+                    <label class="sj-label">CPF / CNPJ
+                        <input type="text" id="cli-cpf-cnpj" placeholder="000.000.000-00" class="px-3 py-2 rounded-lg border border-slate-200 text-sm"></label>
+                    <label class="sj-label">Observações
+                        <input type="text" id="cli-observacoes" placeholder="Algo importante sobre o cliente" class="px-3 py-2 rounded-lg border border-slate-200 text-sm"></label>
+                </div>
+
+                <p class="sj-sec">Contato</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <label class="sj-label">Telefone / WhatsApp
+                        <input type="text" id="cli-telefone" placeholder="(38) 99999-0000" class="px-3 py-2 rounded-lg border border-slate-200 text-sm"></label>
+                    <label class="sj-label">E-mail
+                        <input type="email" id="cli-email" placeholder="nome@email.com" class="px-3 py-2 rounded-lg border border-slate-200 text-sm"></label>
+                </div>
+
+                <p class="sj-sec">Endereço</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <label class="sj-label">CEP <span class="font-semibold text-slate-400">(completa o endereço sozinho)</span>
+                        <input type="text" id="cli-cep" placeholder="00000-000" maxlength="9" class="px-3 py-2 rounded-lg border border-slate-200 text-sm"></label>
+                    <label class="sj-label md:col-span-2">Endereço
+                        <input type="text" id="cli-endereco" placeholder="Rua, avenida…" class="px-3 py-2 rounded-lg border border-slate-200 text-sm"></label>
+                    <label class="sj-label">Número
+                        <input type="text" id="cli-numero" placeholder="Nº" class="px-3 py-2 rounded-lg border border-slate-200 text-sm"></label>
+                    <label class="sj-label">Complemento
+                        <input type="text" id="cli-complemento" placeholder="Casa, apto, fundos…" class="px-3 py-2 rounded-lg border border-slate-200 text-sm"></label>
+                    <label class="sj-label">Bairro
+                        <input type="text" id="cli-bairro" placeholder="Bairro" class="px-3 py-2 rounded-lg border border-slate-200 text-sm"></label>
+                    <label class="sj-label">UF *
+                        <select id="cli-estado" class="px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white">
+                            <option value="">Selecione a UF</option>
+                        </select></label>
                     <div class="relative md:col-span-2">
-                        <input type="text" id="cli-cidade" placeholder="Cidade *" autocomplete="off" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <label class="sj-label">Cidade *
+                            <input type="text" id="cli-cidade" placeholder="Comece a digitar a cidade" autocomplete="off" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"></label>
                         <div id="cli-cidade-dropdown" class="hidden absolute z-30 mt-1 w-full bg-white border border-slate-200 rounded-lg shadow-lg max-h-48 overflow-y-auto"></div>
                     </div>
-                    <textarea id="cli-observacoes" placeholder="Observações" rows="2" class="md:col-span-3 px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
                 </div>
-                <div class="flex justify-end gap-2">
-                    <button id="btn-cancel-cliente" onclick="cancelEditCliente()" class="hidden px-4 py-2 bg-slate-200 text-slate-700 rounded-lg font-bold text-xs uppercase hover:bg-slate-300 transition-colors">Cancelar</button>
-                    <button id="btn-save-cliente" onclick="saveQuickCliente()" class="px-4 py-2 bg-slate-900 text-white rounded-lg font-bold text-xs uppercase hover:bg-slate-800 transition-colors">Cadastrar Novo Cliente</button>
+
+                <div class="flex justify-end gap-2 mt-6">
+                    <button id="btn-cancel-cliente" onclick="cancelEditCliente()" class="px-5 py-3 bg-slate-200 text-slate-700 rounded-xl font-bold text-sm hover:bg-slate-300 transition-colors">Cancelar</button>
+                    <button id="btn-save-cliente" onclick="saveQuickCliente()" class="px-5 py-3 bg-slate-900 text-white rounded-xl font-black text-sm hover:bg-slate-800 transition-colors">Salvar cliente</button>
                 </div>
             </div>
 
             <div class="relative">
                 <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
                 <input type="text" id="cli-busca" placeholder="Buscar por nome, CPF/CNPJ, telefone ou e-mail..."
-                    class="w-full pl-10 pr-3 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white">
+                    class="w-full pl-10 pr-3 py-3 rounded-xl border border-slate-200 text-sm bg-white">
             </div>
 
             <div id="clientes-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
