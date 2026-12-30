@@ -2,7 +2,7 @@
 // Núcleo da exportação da PROPOSTA FOTOVOLTAICA a partir de um modelo DOCX
 // com variáveis [assim].
 // - DOCX: preenche o modelo no navegador (PizZip + docxtemplater).
-// - PDF: envia o DOCX já preenchido para /api/docx-para-pdf (ConvertAPI).
+// - PDF: envia o DOCX já preenchido para /api/docx-para-pdf (iLoveAPI).
 //   O PDF fica em cache na memória: a pré-visualização e o download
 //   usam a MESMA conversão (não gasta conversão duas vezes).
 // Dados lidos de: orcamentos (state.localOrcamentos), proposta_equipamentos,
