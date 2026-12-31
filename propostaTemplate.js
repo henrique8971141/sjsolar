@@ -117,8 +117,21 @@ export function montarVariaveis(o, equipamentos, kit, datas = {}) {
         if (c?.nome) clienteNome = c.nome;
     }
 
+    // Observações e formas de pagamento além do à vista, escritos na Revisão
+    // (campos que já existem na proposta). Lista com um item só para o bloco
+    // sumir por completo no modelo quando o texto estiver vazio; quebra de
+    // linha e parágrafo são respeitados (linebreaks: true na geração).
+    const textoLimpo = v => String(v || '')
+        .replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n\n')
+        .replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ')
+        .replace(/\r\n?/g, '\n').trim();
+    const observacoesTxt = textoLimpo(o.observacoes);
+    const formasTxt = textoLimpo(o.condicoes_pagamento);
+
     return {
         cliente_nome: clienteNome || '',
+        observacoes: observacoesTxt ? [{ texto: observacoesTxt }] : [],
+        formas_pagamento: formasTxt ? [{ texto: formasTxt }] : [],
         potencia_sistema: fmt(kwp),
         geracao_mensal: fmt(kit?.kit_geracao_kwh, 0, 2),
         // Descrição exatamente como cadastrada (o modelo já pode trazer a marca).

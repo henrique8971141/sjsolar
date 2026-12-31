@@ -99,6 +99,7 @@ let statusTxt = '';
 let timerSalvar = null;
 let tokenCarga = 0;
 let ligado = false;
+let textosSujos = false;   // observações/formas de pagamento mexidos nesta tela
 
 // ------------------------------------------------------------------
 // Carregamento
@@ -301,6 +302,7 @@ function renderTudo() {
         </div>
         <div id="rev-total-box">${totalHtml()}</div>
         <div id="rev-totais">${totaisHtml()}</div>
+        ${textosHtml()}
         <div id="rev-final">${finalHtml()}</div>
         <div id="rev-status" class="text-[11px] font-semibold text-slate-400 text-right"></div>
     `;
@@ -529,6 +531,26 @@ function checklist() {
     ];
 }
 
+// ----- Observações e forma de pagamento (vão para a proposta, embaixo do à vista) -----
+function textoParaCampo(v) {
+    return String(v || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n\n')
+        .replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').trim();
+}
+function textosHtml() {
+    const obs = textoParaCampo(proposta?.observacoes);
+    const formas = textoParaCampo(proposta?.condicoes_pagamento);
+    const area = 'w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none resize-y';
+    return `
+        <div class="bg-white rounded-xl border border-slate-200 shadow-xs p-5">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Observações e forma de pagamento</p>
+            <p class="text-[11px] text-slate-400 font-semibold mt-0.5 mb-4">Saem na proposta embaixo do valor à vista. Pode quebrar linha e fazer parágrafo; deixando vazio, não aparece nada.</p>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">Observações</label>
+            <textarea data-t="texto-longo" data-f="observacoes" rows="3" class="${area}" placeholder="Ex.: Prazo de instalação, garantia, condições especiais…">${esc(obs)}</textarea>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1 mt-4">Formas de pagamento além do à vista (uma por linha)</label>
+            <textarea data-t="texto-longo" data-f="formas_pagamento" rows="3" class="${area}" placeholder="Ex.: Cartão em até 12x&#10;Financiamento bancário">${esc(formas)}</textarea>
+        </div>`;
+}
+
 function finalHtml() {
     const itens = checklist();
     const falhas = itens.filter(i => !i.ok);
@@ -646,7 +668,15 @@ function linhaParaSalvar() {
 export async function sincronizarRevisaoAgora() {
     clearTimeout(timerSalvar);
     if (!rev || !propostaId) return true;
-    if (!tabelaOk) return sincronizarValoresOrcamento();
+    if (!tabelaOk) {
+        if (textosSujos && proposta) {
+            const { error } = await state.supabaseClient.from('orcamentos')
+                .update({ observacoes: proposta.observacoes || '', condicoes_pagamento: proposta.condicoes_pagamento || '' })
+                .eq('id', propostaId);
+            if (!error) textosSujos = false;
+        }
+        return sincronizarValoresOrcamento();
+    }
     return salvarAgora();
 }
 
@@ -655,6 +685,15 @@ async function salvarAgora() {
     try {
         const { error } = await state.supabaseClient.from(TABELA).upsert(linhaParaSalvar(), { onConflict: 'proposta_id' });
         if (error) throw error;
+        if (textosSujos && proposta) {
+            const { error: erroTextos } = await state.supabaseClient.from('orcamentos')
+                .update({ observacoes: proposta.observacoes || '', condicoes_pagamento: proposta.condicoes_pagamento || '' })
+                .eq('id', propostaId);
+            if (erroTextos) throw erroTextos;
+            textosSujos = false;
+            const o = state.localOrcamentos?.find(x => String(x.id) === propostaId);
+            if (o) { o.observacoes = proposta.observacoes || ''; o.condicoes_pagamento = proposta.condicoes_pagamento || ''; }
+        }
         await sincronizarValoresOrcamento();
         statusTxt = `Salvo às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
         return true;
@@ -688,7 +727,7 @@ function ligarEventos() {
     box.addEventListener('input', ev => {
         const t = ev.target;
         const kind = t.dataset?.t;
-        if (!kind || t.tagName !== 'INPUT' || !rev) return;
+        if (!kind || (t.tagName !== 'INPUT' && t.tagName !== 'TEXTAREA') || !rev) return;
         let valor;
         if (kind === 'moeda') { mascaraMoeda(t, ev); valor = Number(t.dataset.d || 0) / 100; }
         else if (kind === 'percent') { t.value = t.value.replace(/[^\d.,]/g, ''); valor = parseNum(t.value); }
@@ -744,6 +783,8 @@ function gravarCampo(t, valor) {
             mudou();
             break;
         }
+        case 'observacoes': { if (proposta) proposta.observacoes = valor; textosSujos = true; agendarSalvar(); break; }
+        case 'formas_pagamento': { if (proposta) proposta.condicoes_pagamento = valor; textosSujos = true; agendarSalvar(); break; }
         case 'desejado': { rev._desejadoDigitado = valor; break; }
         case 'novo_desc': novo.descricao = valor; break;
         case 'novo_valor': novo.valor = valor ?? 0; break;
