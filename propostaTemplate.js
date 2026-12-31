@@ -108,8 +108,17 @@ export function montarVariaveis(o, equipamentos, kit, datas = {}) {
     }));
     const { total } = calcularTotalOrcamento(o);
 
+    // Reforço: nome vazio (ou o reserva da sincronização) busca no cadastro
+    // de clientes pelo cliente_id, como o contrato já faz. A mesma variável
+    // [cliente_nome] vale para a capa e para o aceite/assinatura no final.
+    let clienteNome = o.cliente_nome;
+    if (!clienteNome || clienteNome === 'Cliente não identificado') {
+        const c = state.localClientes?.find(x => String(x.id) === String(o.cliente_id));
+        if (c?.nome) clienteNome = c.nome;
+    }
+
     return {
-        cliente_nome: o.cliente_nome,
+        cliente_nome: clienteNome || '',
         potencia_sistema: fmt(kwp),
         geracao_mensal: fmt(kit?.kit_geracao_kwh, 0, 2),
         // Descrição exatamente como cadastrada (o modelo já pode trazer a marca).
@@ -170,6 +179,9 @@ export async function prepararProposta(id) {
 
     const erros = [];
     const avisos = [];
+    if (!vars.cliente_nome || vars.cliente_nome === 'Cliente não identificado') {
+        avisos.push('Cliente sem nome: a capa e o aceite/assinatura da proposta saem sem o nome do cliente. Confira o cadastro do cliente.');
+    }
     if (!ehFv) erros.push('Esta proposta não tem módulos no Kit Gerador.');
 
     if (ehFv) {

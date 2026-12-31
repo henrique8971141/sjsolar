@@ -60,13 +60,32 @@ export async function carregarArquivosProposta(id) {
 // A linha da proposta em state.localOrcamentos pode estar desatualizada
 // (proposta nova, valor recém-calculado). Lê do banco e atualiza no lugar.
 async function atualizarLinhaNoState(id) {
-    const { data, error } = await state.supabaseClient.from('orcamentos').select('*').eq('id', id).maybeSingle();
+    // Traz o cliente junto (join): a linha crua de orcamentos não tem os
+    // campos derivados cliente_nome/cliente_tel/... e sobrescrevia o nome
+    // bom em memória com vazio, fazendo a capa e o aceite saírem sem nome.
+    const { data, error } = await state.supabaseClient
+        .from('orcamentos')
+        .select('*, clientes (nome, telefone, email, endereco_completo, cidade, estado)')
+        .eq('id', id).maybeSingle();
     if (error) throw error;
     if (!data) return;
     if (!Array.isArray(state.localOrcamentos)) state.localOrcamentos = [];
     const existente = state.localOrcamentos.find(x => String(x.id) === String(id));
-    if (existente) Object.assign(existente, data);
-    else state.localOrcamentos.push(data);
+    const { clientes, ...linha } = data;
+    const derivados = {
+        cliente_nome: clientes?.nome || existente?.cliente_nome || '',
+        cliente_tel: clientes?.telefone || existente?.cliente_tel || '',
+        cliente_email: clientes?.email || existente?.cliente_email || '',
+        cliente_endereco: clientes?.endereco_completo || existente?.cliente_endereco || '',
+        cliente_cidade: clientes?.cidade || existente?.cliente_cidade || '',
+        cliente_estado: clientes?.estado || existente?.cliente_estado || ''
+    };
+    // Campo cru vazio nunca apaga valor bom já em memória.
+    for (const [k, v] of Object.entries(linha)) {
+        if ((v === '' || v == null) && existente?.[k]) delete linha[k];
+    }
+    if (existente) Object.assign(existente, linha, derivados);
+    else state.localOrcamentos.push({ ...linha, ...derivados });
 }
 
 // ------------------------------------------------------------------
